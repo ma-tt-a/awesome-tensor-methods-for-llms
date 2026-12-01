@@ -12,13 +12,13 @@ experiments/
 │   └── fineweb/               # FineWeb-Edu tokenization and split preparation
 └── tensors/
     ├── configs/
-    │   ├── train_configs/     # Dense and tensorized GPT configurations
+    │   ├── train_configs/     # Dense and tensorized GPT-2 configurations
     │   └── peft_configs/      # LoRA, Kronecker, TT, and TTM adapters configurations
     ├── experiments/
     │   ├── exp_train.py       # Pre-training experiment
     │   ├── exp_efficiency.py  # Efficiency experiment
     │   └── exp_peft.py        # PEFT experiment
-    ├── src/tensors/           # Tensor layers, adapters, GPT, and data utils
+    ├── src/tensors/           # Tensor layers, adapters, GPT-2, and data utils
     ├── tests/                 # Tests for the tensor library
     ├── pyproject.toml         # Python project configuration
     └── uv.lock                # Locked dependencies
@@ -38,11 +38,11 @@ uv sync --frozen --extra cuda
 
 ## Data
 
-Paths in this table are relative to this README. 
+This table specifies the data sources and instructions for the data preparation.
 
 | Experiment | Data | Instructions |
 |---|---|---|
-| Pre-training | [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), subset `sample-10BT` | [FineWeb-Edu instructions](data/fineweb/README.md) |
+| Pre-training | [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), subset `sample-10BT` | [FineWeb-Edu instruction](data/fineweb/README.md) |
 | PEFT | [Commonsense170K](https://github.com/AGI-Edgerunners/LLM-Adapters/blob/816657208af4db747803f87ba40a4c71383fed7a/ft-training_set/commonsense_170k.json) and [LLM-Adapters evaluation sets](https://github.com/AGI-Edgerunners/LLM-Adapters/tree/816657208af4db747803f87ba40a4c71383fed7a/dataset) | [Commonsense instruction](data/commonsense/README.md) |
 
 
