@@ -1,0 +1,8 @@
+name: tt
+R: 32
+layer_configs:
+  q_proj: {in_modes: [64, 32], out_modes: [32, 64]}
+  k_proj: {in_modes: [64, 32], out_modes: [16, 32]}
+  v_proj: {in_modes: [64, 32], out_modes: [16, 32]}
+  up_proj: {in_modes: [64, 32], out_modes: [64, 128]}
+  down_proj: {in_modes: [128, 64], out_modes: [32, 64]}

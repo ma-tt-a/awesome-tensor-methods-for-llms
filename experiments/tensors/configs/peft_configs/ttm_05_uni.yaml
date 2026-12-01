@@ -1,0 +1,8 @@
+name: ttm
+R: 32
+layer_configs:
+  q_proj: {in_modes: [8, 8, 4, 8], out_modes: [8, 8, 4, 8]}
+  k_proj: {in_modes: [8, 8, 4, 8], out_modes: [4, 4, 4, 8]}
+  v_proj: {in_modes: [8, 8, 4, 8], out_modes: [4, 4, 4, 8]}
+  up_proj: {in_modes: [8, 8, 4, 8], out_modes: [16, 8, 4, 16]}
+  down_proj: {in_modes: [16, 8, 4, 16], out_modes: [8, 8, 4, 8]}

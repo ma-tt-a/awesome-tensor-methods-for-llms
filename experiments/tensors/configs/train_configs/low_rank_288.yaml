@@ -1,0 +1,7 @@
+# Two-core TT: W = U @ V, with rank R.
+name: tt
+R: 288
+attn_qkv: [[768], [2304]]
+attn_proj: [[768], [768]]
+mlp_fc: [[768], [3072]]
+mlp_proj: [[3072], [768]]
