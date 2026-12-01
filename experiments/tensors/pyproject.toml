@@ -1,0 +1,87 @@
+[project]
+name = "tensors"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "matta", email = "mattarasov704@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.15.0",
+    "aenum>=3.1.17",
+    "datasets>=5.1.0",
+    "evaluate>=0.4.6",
+    "ipykernel>=7.4.0",
+    "numpy>=2.5.4",
+    "opt-einsum>=3.4.0",
+    "peft>=0.21.2",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "tiktoken>=0.14.0",
+    "transformers>=5.22.1",
+]
+
+[project.optional-dependencies]
+cpu = ["torch"]
+cuda = ["torch==2.11.0+cu126"]
+xpu = [
+    "torch==2.14.0",
+    "triton-xpu",
+]
+
+[tool.uv]
+conflicts = [[
+    { extra = "cpu" },
+    { extra = "cuda" },
+    { extra = "xpu" },
+]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cuda", extra = "cuda" },
+    { index = "pytorch-xpu", extra = "xpu" },
+]
+triton-xpu = { index = "pytorch-xpu", extra = "xpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+    "pre-commit>=4.7.0",
+]
+viz = [
+    "matplotlib>=3.11.2",
+    "scienceplots>=2.2.2",
+    "seaborn>=0.13.2",
+]
+
+[tool.mypy]
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project.scripts]
+tensors = "tensors:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"

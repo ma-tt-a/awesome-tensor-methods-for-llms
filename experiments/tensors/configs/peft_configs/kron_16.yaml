@@ -1,0 +1,9 @@
+name: kron
+R: 16
+layer_configs:
+  q_proj: {in_modes: [128, 16], out_modes: [32, 64]}
+  k_proj: {in_modes: [128, 16], out_modes: [8, 64]}
+  v_proj: {in_modes: [128, 16], out_modes: [8, 64]}
+  up_proj: {in_modes: [128, 16], out_modes: [32, 256]}
+  down_proj: {in_modes: [32, 256], out_modes: [128, 16]}
+

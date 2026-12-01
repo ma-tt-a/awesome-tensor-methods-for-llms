@@ -2,9 +2,11 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2608.30505-b31b1b.svg)](https://arxiv.org/abs/2608.30505)
 
-A curated list of tensor methods for large language models — tensor decompositions and tensor networks applied inside the Transformer (embedding layer, attention, feed-forward networks) and across the model lifecycle, from tokenization through embeddings, pre-training, adaptation, compression, and inference to interpretability.
+This repository accompanies our survey on tensor methods for large language models and collects related papers, software, and other useful materials.
 
-This repository accompanies our survey and collects the papers, software, and background literature behind it. Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+See the  **[experiments](experiments/README.md)** directory for our experiments code.
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contents
 
@@ -13,7 +15,6 @@ This repository accompanies our survey and collects the papers, software, and ba
 - [Tensor Formats](#tensor-formats)
 - [Research Papers](#research-papers)
 - [Software](#software)
-- [Challenges and Future Directions](#challenges-and-future-directions)
 - [Related Literature](#related-literature)
 - [Related Projects](#related-projects)
 
@@ -21,30 +22,29 @@ This repository accompanies our survey and collects the papers, software, and ba
 
 Tensor decompositions are usually presented as isolated compression mechanisms. Our survey treats tensorization as a common structural principle acting on token representations, weights, adaptation updates, caches, and activations, and organizes the literature through two complementary views:
 
-- a **component view** — *what* inside a Transformer is tensorized: the embedding layer, the attention mechanism, and the feed-forward network, each with its own structural constraints and compatible decompositions
 - a **lifecycle view** — *when and why* tensorization is introduced: tokenization, embeddings, pre-training, adaptation, compression, inference, and interpretability
-
-Together, the two views separate the structural compatibility of a decomposition with a model object from the training or deployment objective for which it is used.
+- a **component view** — *what* inside a Transformer is tensorized: the embedding layer, the attention mechanism, and the feed-forward network
 
 The survey also provides:
 
-- unified notation and theoretical foundations for tensor operations, decompositions, and networks in Transformer-like language models, with tensor network diagrams throughout
-- comparison tables that explicitly record differences in model scale, baselines, evaluation protocols, and reported metrics
+- unified notation and theoretical foundations for tensor algebra, decompositions, and networks in Transformer-like language models, with tensor network diagrams throughout
+- review of existing methods across Transformer components and lifecycle stages
 - connections to neighboring efficiency techniques and to probabilistic tensor networks
-- open challenges, in particular the *compression-realization gap*, formulated through the metric $\rho_{\rm gap}$, which separates algorithmic overhead from hardware realization
+- open challenges and future directions
+- experiments comparing pre-traning and PEFT tensor methods
 
 ## Citation
 
-If you find our or this repository useful, please cite:
+If you find our survey or this repository useful, please cite:
 
 ```BibTeX
 @misc{tarasov2026tensorsforllms,
-author = {Tarasov, Matvei and Ahmadi-Asl, Salman and de Almeida, Andr\'e L. F. and Cichocki, Andrzej},
-title = {Tensor Methods for Language Models: From Token Representation to Training, Adaptation, Compression, Inference, and Interpretability},
-eprint={2608.30505},
-archivePrefix={arXiv},
-year = {2026},
-url = {https://arxiv.org/abs/2608.30505}
+  author = {Tarasov, Matvei and Ahmadi-Asl, Salman and de Almeida, Andr\'e L. F. and Cichocki, Andrzej},
+  title = {Tensor Methods for Language Models: From Token Representation to Training, Adaptation, Compression, Inference, and Interpretability},
+  eprint={2608.30505},
+  archivePrefix={arXiv},
+  year = {2026},
+  url = {https://arxiv.org/abs/2608.30505}
 }
 ```
 
@@ -59,7 +59,7 @@ Legend for the *Decomposition* column of the tables below.
 - **MPS (Matrix Product State)** — the physics name for TT
 - **MPO (Matrix Product Operator)** — the physics name for TTM
 - **BT (Block Term)** — sum of $K$ Tucker terms
-- **Kronecker** — matrix written as a sum of $R$ Kronecker products
+- **Kronecker** — sum of $R$ Kronecker products
 
 ## Research Papers
 
@@ -76,34 +76,43 @@ Papers are grouped by lifecycle stage, following the lifecycle view of the surve
 
 ### Pre-training
 
-| Title                                                                                                                                                                               | Decomposition                  | Description                                                                        | Venue  | Year |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------- | ------ | ---- |
-| [CoMERA: Computing- and Memory-Efficient Training via Rank-Adaptive Tensor Optimization](https://arxiv.org/abs/2405.14377)                                                          | Modified (Adaptive TT-rank) TT | Diagonal factors interleaved with TT cores make TT-rank adaptive.                  | NIPS   | 2024 |
-| [Efficient GPT Model Pre-training using Tensor Train Matrix Representation](https://aclanthology.org/2023.paclic-1.60/)                                                             | TTM                            | Every projection matrix of the dense layers replaced by a TTM parameterization.    | PACLIC | 2023 |
-| [Hypoformer: Hybrid Decomposition Transformer for Edge-friendly Neural Machine Translation](https://aclanthology.org/2022.emnlp-main.475/)                                          | Hybrid TTM                     | Parallel dense and low-rank TTM branches for one projection.                       | EMNLP  | 2022 |
-| [Shapeshifter: a Parameter-efficient Transformer using Factorized Reshaped Matrices](https://proceedings.neurips.cc/paper/2021/hash/09def3ebbc44ff3426b28fcd88c83554-Abstract.html) | Kronecker                      | All weight matrices as a sum of Kronecker products.                                | NIPS   | 2021 |
-| [A Tensorized Transformer for Language Modeling](https://arxiv.org/abs/1906.09777)                                                                                                  | BT                             | Attention in BT representation form: Q, K, V as shared factors, one core per head. | NIPS   | 2019 |
+| Title                                                                                                                                                                                                        | Decomposition                       | Description                                                                                          | Venue   | Year |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- | ---- |
+| [Searching for Efficient Linear Layers over a Continuous Space of Structured Matrices](https://proceedings.neurips.cc/paper_files/paper/2024/hash/0729c38b421cd66f2313ab397d099e37-Abstract-Conference.html) | General two-factor einsum / BTT-MoE | Searches compute-optimal structured linear layers. Uses token routing over block tensor-train terms. | NeurIPS | 2024 |
+| [Compute Better Spent: Replacing Dense Layers with Structured Matrices](https://proceedings.mlr.press/v235/qiu24f.html)                                                                                      | Block tensor train (BTT)            | Replaces dense linear layers with block tensor trains that generalize Monarch matrices.              | ICML    | 2024 |
+| [CoMERA: Computing- and Memory-Efficient Training via Rank-Adaptive Tensor Optimization](https://arxiv.org/abs/2405.14377)                                                                                   | Modified (Adaptive TT-rank) TT      | Diagonal factors interleaved with TT cores make TT-rank adaptive.                                    | NIPS    | 2024 |
+| [Efficient GPT Model Pre-training using Tensor Train Matrix Representation](https://aclanthology.org/2023.paclic-1.60/)                                                                                      | TTM                                 | Every projection matrix of the dense layers replaced by a TTM parameterization.                      | PACLIC  | 2023 |
+| [Hypoformer: Hybrid Decomposition Transformer for Edge-friendly Neural Machine Translation](https://aclanthology.org/2022.emnlp-main.475/)                                                                   | Hybrid TTM                          | Parallel dense and low-rank TTM branches for one projection.                                         | EMNLP   | 2022 |
+| [Monarch: Expressive Structured Matrices for Efficient and Accurate Training](https://proceedings.mlr.press/v162/dao22a.html)                                                                                | Permuted block-diagonal factors     | Parameterizes linear layers using two block-diagonal factors and fixed permutations.                 | ICML    | 2022 |
+| [Tuformer: Data-driven Design of Transformers for Improved Generalization or Efficiency](https://openreview.net/forum?id=V0A5g83gdQ_)                                                                        | Learnable head coupling             | Replaces fixed head coupling in attention with learned mixing across heads.                          | ICLR    | 2022 |
+| [Shapeshifter: a Parameter-efficient Transformer using Factorized Reshaped Matrices](https://proceedings.neurips.cc/paper/2021/hash/09def3ebbc44ff3426b28fcd88c83554-Abstract.html)                          | Kronecker                           | All weight matrices as a sum of Kronecker products.                                                  | NIPS    | 2021 |
+| [A Tensorized Transformer for Language Modeling](https://arxiv.org/abs/1906.09777)                                                                                                                           | BT                                  | Attention in BT representation form: Q, K, V as shared factors, one core per head.                   | NIPS    | 2019 |
 
 ### Adaptation
 
-| Title                                                                                                                                                            | Decomposition   | Description                                                                                                     | Venue | Year |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------- | ----- | ---- |
-| [TeRA: Vector-based Random Tensor Network for High-Rank Adaptation of Large Language Models](https://aclanthology.org/2026.acl-long.106/)                        | Tucker          | Frozen core and factors shared across updates; only diagonal factors are trained.                               | ACL   | 2026 |
-| [Quantum-PEFT: Ultra parameter-efficient fine-tuning](https://arxiv.org/abs/2503.05431)                                                                          | SVD-like        | Unitary factors expressed via generalized Pauli rotations; parameter count logarithmic in the matrix dimension. | ICLR  | 2025 |
-| [MetaTT: A Global Tensor-Train Adapter for Parameter-Efficient Fine-Tuning](https://arxiv.org/abs/2506.09105)                                                    | TT              | One global TT-parameterized update tensor over layers and projection types.                                     | TMLR  | 2025 |
-| [DoTA: Weight-Decomposed Tensor Adaptation for Large Language Models](https://link.springer.com/chapter/10.1007/978-981-96-8186-0_2)                             | MPO             | MPO update initialized from the MPO decomposition of the pretrained weight.                                     | PAKDD | 2025 |
-| [QuanTA: Efficient High-Rank Fine-Tuning of LLMs with Quantum-Informed Tensor Adaptation](https://arxiv.org/abs/2406.00132)                                      | Quantum circuit | Update as a network of two-axis gates, not restricted to low rank.                                              | NIPS  | 2024 |
-| [Tensor Train Low-rank Approximation (TT-LoRA): Democratizing AI with Accelerated LLMs](https://ieeexplore.ieee.org/abstract/document/10903446)                  | TT              | Update matrix parameterized directly in TT form.                                                                | ICMLA | 2024 |
-| [LoRETTA: Low-Rank Economic Tensor-Train Adaptation for Ultra-Low-Parameter Fine-Tuning of Large Language Models](https://aclanthology.org/2024.naacl-long.174/) | TT              | Two variants: a TT-parameterized adapter, or TT-parameterized LoRA factors.                                     | NAACL | 2024 |
-| [LoRTA: Low Rank Tensor Adaptation of Large Language Models](https://arxiv.org/abs/2410.04060)                                                                   | CP              | All updates aggregated into one tensor represented in CP form.                                                  | Arxiv | 2024 |
-| [LoTR: Low Tensor Rank Weight Adaptation](https://arxiv.org/abs/2402.01376)                                                                                      | Tucker          | Updates stacked into a third-order tensor; Tucker-2 factors shared across projections.                          | Arxiv | 2024 |
-| [KronA: Parameter Efficient Tuning with Kronecker Adapter](https://arxiv.org/abs/2212.10650)                                                                     | Kronecker       | Kronecker rank-1 factorization instead of LoRA's low-rank factorization; the update can be full rank.           | Arxiv | 2022 |
+| Title                                                                                                                                                            | Decomposition                     | Description                                                                                                                | Venue   | Year |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- | ---- |
+| [SaMA: Morpho Adaptation via Asymmetric Expansion of Kronecker Product](https://arxiv.org/abs/2611.04462)                                                        | Generalized Kronecker and Monarch | Introduces the *Morpho matrix*, which generalizes Kronecker and Monarch matrices. Applies this parametrization to updates. | NeurIPS | 2026 |
+| [TeRA: Vector-based Random Tensor Network for High-Rank Adaptation of Large Language Models](https://aclanthology.org/2026.acl-long.106/)                        | Tucker                            | Frozen core and factors shared across updates; only diagonal factors are trained.                                          | ACL     | 2026 |
+| [ChainDoRA: Tensor-Train Factorized Weight-Decomposed Low-Rank Adaptation for Parameter-Efficient LLM Fine-Tuning](https://arxiv.org/abs/2609.25058)             | TT                                | Builds both low-rank factors of DoRA's directional update with the tensor train parametrization.                           | arXiv   | 2026 |
+| [TRAC: Tensor-Train based Across-layer Compression for Parameter-Efficient Fine-Tuning](https://openreview.net/forum?id=tz5yPWZp9W)                              | TT                                | Parameterizes LoRA factors with tensor trains that combine layer-specific, shared, and frozen cores.                       | ICLR    | 2026 |
+| [LORA-CRAFT: Cross-layer Rank Adaptation via Frozen Tucker Decomposition of Pre-trained Attention Weights](https://arxiv.org/abs/2602.17510)                     | Frozen Tucker                     | Factorizes attention weights across layers and trains small transformations of the frozen factors.                         | arXiv   | 2026 |
+| [Quantum-PEFT: Ultra parameter-efficient fine-tuning](https://arxiv.org/abs/2503.05431)                                                                          | SVD-like                          | Unitary factors expressed via generalized Pauli rotations; parameter count logarithmic in the matrix dimension.            | ICLR    | 2025 |
+| [MetaTT: A Global Tensor-Train Adapter for Parameter-Efficient Fine-Tuning](https://arxiv.org/abs/2506.09105)                                                    | TT                                | One global TT-parameterized update tensor over layers and projection types.                                                | TMLR    | 2025 |
+| [DoTA: Weight-Decomposed Tensor Adaptation for Large Language Models](https://link.springer.com/chapter/10.1007/978-981-96-8186-0_2)                             | MPO                               | MPO update initialized from the MPO decomposition of the pretrained weight.                                                | PAKDD   | 2025 |
+| [TT-LoRA MoE: Using Parameter-Efficient Fine-Tuning and Sparse Mixture-Of-Experts](https://doi.org/10.1145/3712285.3759888)                                      | TT with sparse routing            | Uses a top-1 router to choose among task-specific TT-LoRA adapters.                                                        | SC      | 2025 |
+| [QuanTA: Efficient High-Rank Fine-Tuning of LLMs with Quantum-Informed Tensor Adaptation](https://arxiv.org/abs/2406.00132)                                      | Quantum circuit                   | Update as a network of two-axis gates, not restricted to low rank.                                                         | NIPS    | 2024 |
+| [Tensor Train Low-rank Approximation (TT-LoRA): Democratizing AI with Accelerated LLMs](https://ieeexplore.ieee.org/abstract/document/10903446)                  | TT                                | Update matrix parameterized directly in TT form.                                                                           | ICMLA   | 2024 |
+| [LoRETTA: Low-Rank Economic Tensor-Train Adaptation for Ultra-Low-Parameter Fine-Tuning of Large Language Models](https://aclanthology.org/2024.naacl-long.174/) | TT                                | Two variants: a TT-parameterized adapter, or TT-parameterized LoRA factors.                                                | NAACL   | 2024 |
+| [LoRTA: Low Rank Tensor Adaptation of Large Language Models](https://arxiv.org/abs/2410.04060)                                                                   | CP                                | All updates aggregated into one tensor represented in CP form.                                                             | Arxiv   | 2024 |
+| [LoTR: Low Tensor Rank Weight Adaptation](https://arxiv.org/abs/2402.01376)                                                                                      | Tucker                            | Updates stacked into a third-order tensor; Tucker-2 factors shared across projections.                                     | Arxiv   | 2024 |
+| [KronA: Parameter Efficient Tuning with Kronecker Adapter](https://arxiv.org/abs/2212.10650)                                                                     | Kronecker                         | Kronecker rank-1 factorization instead of LoRA's low-rank factorization; the update can be full rank.                      | Arxiv   | 2022 |
 
 ### Compression
 
 | Title                                                                                                                                                | Decomposition               | Description                                                                                                                                         | Venue | Year |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---- |
-| [Rethinking the Role of Tensor Decompositions in Post-Training LLM Compression](https://arxiv.org/abs/2606.03465)                                    | -                           | Evidence that  a Frobenius-optimal factorization need not be good in the operator sense; lightweight repair recovers only part of the lost quality. | Arxiv | 2026 |
+| [Rethinking the Role of Tensor Decompositions in Post-Training LLM Compression](https://aclanthology.org/2026.emnlp-main.2679/)                                    | -                           | Evidence that  a Frobenius-optimal factorization need not be good in the operator sense; lightweight repair recovers only part of the lost quality. | EMNLP | 2026 |
 | [LeSTD: LLM Compression via Learning-based Sparse Tensor Decomposition](https://openreview.net/forum?id=0oHaazjMUX)                                  | Tucker with sparse core     | TensorLLM with a sparsified core and reconstruction-free inference.                                                                                 | ICLR  | 2026 |
 | [Saten: Sparse Augmented Tensor Networks for Post-Training Compression of Large Language Models](https://aclanthology.org/2025.findings-emnlp.1287/) | TT with sparsification      | Error-based TT-SVD plus a multiplicative sparse correction of the residual.                                                                         | EMNLP | 2025 |
 | [TensorLLM: Tensorising Multi-Head Attention for Enhanced Reasoning and Compression in LLMs](https://ieeexplore.ieee.org/document/11228585)          | Tucker                      | Tucker on stacked projections with the head mode left uncompressed.                                                                                 | IJCNN | 2025 |
@@ -115,12 +124,15 @@ Papers are grouped by lifecycle stage, following the lifecycle view of the surve
 
 ### Inference
 
-| Title                                                                                                                                      | Decomposition         | Description                                                                      | Venue                   | Year |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------------------------- | ----------------------- | ---- |
-| [Tucker Attention: A generalization of approximate attention mechanisms](https://openreview.net/forum?id=ErcPPRZaiq)                       | Tucker                | Tucker-parameterized attention tensors exploiting cross-head redundancy.         | ICML                    | 2026 |
-| [EinSort: Sorting is All We Need for Tensorizing LLM](https://openreview.net/forum?id=yoIh7UwdAC)                                          | Arbitrary             | Invertible permutation before compression — sorted tensors approximate better.   | ICML workshop (CoLoRAI) | 2026 |
-| [Tensor Product Attention Is All You Need](https://arxiv.org/abs/2501.06425)                                                               | CP                    | Per-token queries, keys and values as context-dependent sums of tensor products. | NIPS (spotlight)        | 2025 |
-| [Unlocking Data-free Low-bit Quantization with Matrix Decomposition for KV Cache Compression](https://aclanthology.org/2024.acl-long.133/) | MPO with quantization | Mixed-precision quantization exploiting the distributions of the two MPO cores.  | ACL                     | 2024 |
+| Title                                                                                                                                      | Decomposition                 | Description                                                                                | Venue                   | Year |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------ | ----------------------- | ---- |
+| [Kronecker Product Attention: Memory-Efficient KV Compression via Structured Factorization](https://arxiv.org/abs/2610.12657)              | Kronecker                     | Per-token queries, keys and values as context-dependent sums of Kronecker products.        | arXiv                   | 2026 |
+| [A JoLT for the KV cache: Near-Lossless KV Cache Compression via Joint Rank-bit Allocation](https://arxiv.org/abs/2607.12550)              | Partial Tucker + quantization | Jointly allocates Tucker ranks and residual quantization bit widths for prefill KV caches. | arXiv                   | 2026 |
+| [Tensor Decomposition of Transformer Key-Value Caches: Spectral Structure and Format Comparison](https://arxiv.org/abs/2609.28029)         | Tucker, CP, TT, t-SVD         | Analyzes KV-cache spectra and compares approximation error across tensor formats.          | arXiv                   | 2026 |
+| [EinSort: Sorting is All We Need for Tensorizing LLM](https://openreview.net/forum?id=yoIh7UwdAC)                                          | Arbitrary                     | Invertible permutation before compression — sorted tensors approximate better.             | ICML workshop (CoLoRAI) | 2026 |
+| [Tucker Attention: A generalization of approximate attention mechanisms](https://openreview.net/forum?id=ErcPPRZaiq)                       | Tucker                        | Tucker-parameterized attention tensors exploiting cross-head redundancy.                   | ICML                    | 2026 |
+| [Tensor Product Attention Is All You Need](https://arxiv.org/abs/2501.06425)                                                               | CP                            | Per-token queries, keys and values as context-dependent sums of outer products.            | NIPS (spotlight)        | 2025 |
+| [Unlocking Data-free Low-bit Quantization with Matrix Decomposition for KV Cache Compression](https://aclanthology.org/2024.acl-long.133/) | MPO with quantization         | Mixed-precision quantization exploiting the distributions of the two MPO cores.            | ACL                     | 2024 |
 
 ### Interpretability
 
@@ -171,32 +183,6 @@ Papers are grouped by lifecycle stage, following the lifecycle view of the surve
 
 - [Compressing Transformer Language Models via Matrix Product Operator Decomposition: A Case Study on PicoGPT](https://arxiv.org/abs/2603.28534)
 - [A Practical Tensor-Network Compression Pipeline for Production-Scale Large Language Models](https://arxiv.org/abs/2602.01613v1)
-
-## Challenges and Future Directions
-
-### Challenges
-
-Obstacles that have to be removed for existing tensor methods to become reliable and efficient.
-
-1. **Compression-realization gap ($\rho_{\rm gap}$)** — GPUs are built for dense GEMMs, whereas tensor contractions are small, sequential, and irregular, so fewer parameters need not mean faster computation.
-2. **Rank selection** — optimal ranks differ across layers and component types, and matrix-adaptive schemes such as AdaLoRA do not extend straightforwardly to tensor ranks.
-3. **Tensorization scheme** — schemes with equal parameter count differ in approximation quality and contraction cost, and the space of admissible reshapings is large with an expensive objective to evaluate.
-4. **New tensor networks** — richer topologies (tensor ring, tree-structured, fully-connected, PEPS, MERA, Kronecker tensor decomposition) are potentially more expressive, but complicate rank and scheme choice and raise contraction latency.
-5. **Training and optimization dynamics** — tensor parameterization reshapes the loss landscape, while optimizers such as Adam are designed and tuned for dense weight matrices.
-6. **Scaling** — training tensorized models from scratch at several scales is beyond most academic compute, so there is no analogue of scaling laws for tensorized models.
-7. **Compatibility with neighboring efficiency methods** — orthogonality to quantization, pruning, and distillation holds in principle, but whether the gains add up and how the errors compose is unknown.
-8. **Benchmarking and evaluation** — different baselines, datasets, and per-paper tuning make reported gains incomparable; a per-stage benchmark should report the compression-realization gap next to quality.
-
-### Future Directions
-
-Longer-horizon directions that change where tensorization enters the lifecycle, which objects it acts on, or what it is meant to provide.
-
-1. **Tokenization** — no tensor method reaches the tokenizer, and vocabulary and embedding table are still built in sequence; the obstacle is that the tokenizer is a discrete, non-differentiable map with no continuous object to factorize.
-2. **Interpretability** — new rather than empty: multilinear structure can be *added* to the analysis tool, *reformulated* from a model that is already multilinear, or *imposed* at training time as an architectural constraint.
-3. **Lifecycle-level co-design** — jointly selecting schemes and ranks across embeddings, pre-training, adaptation, compression, and the decoding contraction schedule, reported as Pareto frontiers over quality, memory, latency, and energy.
-4. **Tensorized training state and distributed learning** — extending tensorization from weights to activations, gradients, optimizer moments, and communication buffers, whose useful ranks are transient and change during training.
-5. **Conditional and elastic tensorization** — allocating tensor capacity per layer, token, context length, or task at runtime, turning rank from a static hyperparameter into a compute budget.
-6. **Multimodal and modular architectures** — multimodal and mixture-of-experts models expose semantic modes absent from a single dense text model, such as modality, expert, routing group, and spatial or temporal position.
 
 ## Related Literature
 
